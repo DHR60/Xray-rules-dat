@@ -89,7 +89,7 @@ jobs:
         working-directory: ./geoip
         run: ./geoip convert -c ./config-geoip-in.json
 
-      - name: Build GeoIP lite DAT
+      - name: Build GeoIP lite DAT and SRS
         working-directory: ./geoip
         run: ./geoip convert -c ./config-geoip-lite.json
 
@@ -146,13 +146,11 @@ jobs:
 
       - name: Build GeoSite
         working-directory: ./geosite
-        run: |
-          ./geosite --datapath ./data/std --outputdir ./output/
+        run: ./geosite --datapath ./data/std --outputdir ./output/
 
       - name: Build GeoSite Expanded
         working-directory: ./geosite
-        run: |
-          ./geosite --datapath ./data/exp --outputname geosite-expand.dat --outputdir ./output/
+        run: ./geosite --datapath ./data/exp --outputname geosite-expand.dat --outputdir ./output/
 
       - name: Build GeoSite Deltas and Supplement lists
         working-directory: ./geosite

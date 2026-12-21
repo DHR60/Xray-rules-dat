@@ -210,6 +210,8 @@ https://raw.githubusercontent.com/XTLS/Xray-rules-dat/release/<path>
 
 برای هر فایل داده، یک فایل متناظر با پسوند `.sha256sum` برای بررسی صحت در همان مسیر وجود دارد.
 
+فایل‌های sing-box SRS برای دسته‌های GeoIP و GeoSite فقط در شاخهٔ `release` و در مسیرهای `geoip/srs/lite/`، `geoip/srs/full/`، `geosite/srs/standard/` و `geosite/srs/expand/` منتشر می‌شوند. زیرمجموعه‌های دارای ویژگی GeoSite نیز با نام `category@attribute.srs` در دسترس هستند. فایل‌های SRS در GitHub Releases قرار نمی‌گیرند.
+
 ## استفاده در Xray
 
 بسته‌های انتشار Xray به‌طور پیش‌فرض شامل GeoIP سبک و GeoSite استاندارد با نام‌های `geoip.dat` و `geosite.dat` هستند. می‌توانید مستقیماً با ساختار `geoip:xx` و `geosite:xx` از آن‌ها استفاده کنید.

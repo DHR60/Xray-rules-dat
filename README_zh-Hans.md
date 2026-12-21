@@ -210,6 +210,8 @@ DAT 文件均提供 `.dat.gz` 压缩版。Xray 内置自动更新可直接使用
 
 每个数据文件在同一位置都有对应的 `.sha256sum` 校验文件。
 
+GeoIP 和 GeoSite 各分类的 sing-box SRS 文件仅发布在 “release” 分支，分别位于 `geoip/srs/lite/`、`geoip/srs/full/`、`geosite/srs/standard/` 和 `geosite/srs/expand/`。GeoSite 属性子集也会以 `category@attribute.srs` 命名发布。GitHub Releases 不包含 SRS 文件。
+
 ## Xray 用法
 
 Xray 发布包默认随附精简版 GeoIP 和标准版 GeoSite，已分别命名为 `geoip.dat` 和 `geosite.dat`，可直接通过 `geoip:xx` 和 `geosite:xx` 语法使用。

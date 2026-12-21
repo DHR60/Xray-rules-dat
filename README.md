@@ -210,6 +210,8 @@ All DAT files are available in compressed `.dat.gz` format. Xray's built-in upda
 
 Each data file has a corresponding `.sha256sum` checksum file in the same location.
 
+sing-box SRS files for GeoIP and GeoSite categories are available only on the `release` branch under `geoip/srs/lite/`, `geoip/srs/full/`, `geosite/srs/standard/`, and `geosite/srs/expand/`. GeoSite attribute subsets are also available as `category@attribute.srs`. SRS files are not included in GitHub Releases.
+
 ## Xray usage
 
 Xray releases include GeoIP Lite and GeoSite Standard by default, already named `geoip.dat` and `geosite.dat`. You can use them directly with the `geoip:xx` and `geosite:xx` syntax.

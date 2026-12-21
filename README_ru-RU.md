@@ -210,6 +210,8 @@ https://raw.githubusercontent.com/XTLS/Xray-rules-dat/release/<path>
 
 Для каждого файла данных в том же расположении доступен соответствующий файл контрольной суммы `.sha256sum`.
 
+Файлы sing-box SRS для категорий GeoIP и GeoSite публикуются только в ветке `release`: `geoip/srs/lite/`, `geoip/srs/full/`, `geosite/srs/standard/` и `geosite/srs/expand/`. Подкатегории GeoSite с атрибутами также доступны в файлах `category@attribute.srs`. В GitHub Releases файлы SRS не входят.
+
 ## Использование в Xray
 
 В поставку Xray по умолчанию входят GeoIP Lite и GeoSite Standard, уже названные `geoip.dat` и `geosite.dat`. Их можно сразу использовать с синтаксисом `geoip:xx` и `geosite:xx`.
