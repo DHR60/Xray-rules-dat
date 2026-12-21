@@ -71,7 +71,8 @@ jobs:
         run: |
           go build -o ./geoip .
 
-      - name: Download GeoIP source database
+      - name: Download GeoIP source database from IPinfo
+        if: false
         working-directory: ./geoip
         env:
           IPINFO_TOKEN: ${{ secrets.IPINFO_TOKEN }}
@@ -83,6 +84,14 @@ jobs:
           mkdir -p ./ipinfo
           curl --fail --location --retry 3 \
             "https://ipinfo.io/data/ipinfo_lite.mmdb?_src=frontend&token=${IPINFO_TOKEN}" \
+            --output ./ipinfo/ipinfo_lite.mmdb
+
+      - name: Download GeoIP source database from latest release
+        working-directory: ./geoip
+        run: |
+          mkdir -p ./ipinfo
+          curl --fail --location --retry 3 \
+            "https://github.com/NetworkCats/IPinfoLite-Download/releases/latest/download/ipinfo_lite.mmdb" \
             --output ./ipinfo/ipinfo_lite.mmdb
 
       - name: Build GeoIP regional lists
