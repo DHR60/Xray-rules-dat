@@ -83,6 +83,8 @@ go run ./main.go --datapath ./data --datprofile ./tasks/standard.json --outputdi
 go run ./main.go --datapath ./data --datprofile ./tasks/expand.json --outputdir ./
 ```
 
+هر بار که فایل DAT ساخته می‌شود، فایل‌های sing-box SRS دسته‌ها نیز تولید می‌شوند. داده‌های استاندارد و گسترش‌یافتهٔ GeoSite به‌ترتیب در `srs/standard/` و `srs/expand/` قرار می‌گیرند؛ برای سایر وظایف، پوشه‌ای با نام فایل DAT ساخته می‌شود. زیرمجموعه‌های دارای ویژگی GeoSite با نام `category@attribute.srs` نوشته می‌شوند.
+
 ## مجوزها
 
 - [MIT](./LICENSE-inherited): کدگذار داده و ابزار صادرکنندهٔ داده که از پروژهٔ `v2fly` منتقل شده‌اند.

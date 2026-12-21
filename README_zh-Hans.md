@@ -81,6 +81,8 @@ go run ./main.go --datapath ./data --datprofile ./tasks/standard.json --outputdi
 go run ./main.go --datapath ./data --datprofile ./tasks/expand.json --outputdir ./
 ```
 
+每次 DAT 构建也会为各分类生成 sing-box SRS 文件。标准版与扩展版 GeoSite 数据分别输出到 `srs/standard/` 和 `srs/expand/`；其他任务按 DAT 文件名创建目录。GeoSite 属性子集以 `category@attribute.srs` 命名。
+
 ## License
 
 - [MIT](./LICENSE-inherited)：由 v2fly 移植的数据编码器以及数据导出器

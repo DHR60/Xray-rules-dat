@@ -6,6 +6,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/sagernet/sing-box/common/srs"
+	"github.com/xtls/xray-core/common/geodata"
 )
 
 func TestParseEntry(t *testing.T) {
@@ -190,6 +193,124 @@ func TestResolveCircularInclusion(t *testing.T) {
 	}
 	if _, err := processor.resolveList("FIRST"); err == nil {
 		t.Fatal("resolveList(\"FIRST\") = nil, want circular inclusion error")
+	}
+}
+
+func TestMakeSRSRuleSetSeparatesDomainMatchers(t *testing.T) {
+	ruleSet, err := makeSRSRuleSet([]*geodata.Domain{
+		{Type: geodata.Domain_Domain, Value: "example.com"},
+		{Type: geodata.Domain_Full, Value: "exact.example"},
+		{Type: geodata.Domain_Substr, Value: "keyword"},
+		{Type: geodata.Domain_Regex, Value: "^regex[.]example$"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ruleSet.Rules) != 4 {
+		t.Fatalf("got %d rules, want 4 independent match rules", len(ruleSet.Rules))
+	}
+	got := make(map[string][]string)
+	for _, rule := range ruleSet.Rules {
+		options := rule.DefaultOptions
+		switch {
+		case len(options.Domain) > 0:
+			got["domain"] = []string(options.Domain)
+		case len(options.DomainSuffix) > 0:
+			got["domain_suffix"] = []string(options.DomainSuffix)
+		case len(options.DomainKeyword) > 0:
+			got["domain_keyword"] = []string(options.DomainKeyword)
+		case len(options.DomainRegex) > 0:
+			got["domain_regex"] = []string(options.DomainRegex)
+		default:
+			t.Fatalf("rule has no domain matcher: %+v", options)
+		}
+	}
+	want := map[string][]string{
+		"domain":         {"exact.example"},
+		"domain_suffix":  {"example.com"},
+		"domain_keyword": {"keyword"},
+		"domain_regex":   {"^regex[.]example$"},
+	}
+	for matcher, expected := range want {
+		if !slices.Equal(got[matcher], expected) {
+			t.Errorf("%s = %v, want %v", matcher, got[matcher], expected)
+		}
+	}
+}
+
+func TestSRSOutputDirSeparatesGeoSiteEditions(t *testing.T) {
+	originalOutputDir := *outputDir
+	*outputDir = t.TempDir()
+	t.Cleanup(func() {
+		*outputDir = originalOutputDir
+	})
+
+	tests := []struct {
+		datName string
+		want    string
+	}{
+		{datName: "geosite.dat", want: filepath.Join(*outputDir, "srs", "standard")},
+		{datName: "geosite-expand.dat", want: filepath.Join(*outputDir, "srs", "expand")},
+		{datName: "delta-cn.dat", want: filepath.Join(*outputDir, "srs", "delta-cn")},
+	}
+	for _, test := range tests {
+		if got := srsOutputDir(test.datName); got != test.want {
+			t.Errorf("srsOutputDir(%q) = %q, want %q", test.datName, got, test.want)
+		}
+	}
+}
+
+func TestWriteSRSIncludesAttributeSubsets(t *testing.T) {
+	output := t.TempDir()
+	site := &geodata.GeoSite{
+		Code: "TEST-CATEGORY",
+		Domain: []*geodata.Domain{
+			{
+				Type:  geodata.Domain_Domain,
+				Value: "example.com",
+				Attribute: []*geodata.Domain_Attribute{{
+					Key:        "mobile",
+					TypedValue: &geodata.Domain_Attribute_BoolValue{BoolValue: true},
+				}},
+			},
+			{Type: geodata.Domain_Full, Value: "only-base.example"},
+		},
+	}
+
+	if err := writeSRS([]*geodata.GeoSite{site}, output); err != nil {
+		t.Fatal(err)
+	}
+	baseFile, err := os.Open(filepath.Join(output, "test-category.srs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := srs.Read(baseFile, true)
+	if closeErr := baseFile.Close(); closeErr != nil {
+		t.Fatal(closeErr)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(base.Options.Rules) != 2 {
+		t.Fatalf("base SRS has %d rules, want 2", len(base.Options.Rules))
+	}
+
+	attributeFile, err := os.Open(filepath.Join(output, "test-category@mobile.srs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	attribute, err := srs.Read(attributeFile, true)
+	if closeErr := attributeFile.Close(); closeErr != nil {
+		t.Fatal(closeErr)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(attribute.Options.Rules) != 1 || !slices.Equal(
+		[]string(attribute.Options.Rules[0].DefaultOptions.DomainSuffix),
+		[]string{"example.com"},
+	) {
+		t.Fatalf("unexpected attribute SRS rules: %+v", attribute.Options.Rules)
 	}
 }
 

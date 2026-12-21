@@ -11,6 +11,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/sagernet/sing-box/common/srs"
+	"github.com/sagernet/sing-box/constant"
+	"github.com/sagernet/sing-box/option"
 	"github.com/xtls/xray-core/common/geodata"
 	"google.golang.org/protobuf/proto"
 )
@@ -202,7 +205,144 @@ func (gs *GeoSites) assembleDat(task DatTask) error {
 		return fmt.Errorf("failed to write file %q: %w", datFileName, err)
 	}
 	fmt.Printf("dat %q has been generated successfully\n", datFileName)
+	if err := writeSRS(geoSiteList.Entry, srsOutputDir(task.Name)); err != nil {
+		return fmt.Errorf("failed to generate SRS files: %w", err)
+	}
 	return nil
+}
+
+func srsOutputDir(datName string) string {
+	switch strings.ToLower(filepath.Base(datName)) {
+	case "geosite.dat":
+		return filepath.Join(*outputDir, "srs", "standard")
+	case "geosite-expand.dat":
+		return filepath.Join(*outputDir, "srs", "expand")
+	default:
+		name := strings.ToLower(filepath.Base(datName))
+		name = strings.TrimSuffix(name, filepath.Ext(name))
+		return filepath.Join(*outputDir, "srs", name)
+	}
+}
+
+func writeSRS(sites []*geodata.GeoSite, outputDir string) error {
+	if err := os.MkdirAll(outputDir, 0755); err != nil {
+		return fmt.Errorf("failed to create SRS output directory: %w", err)
+	}
+	for _, site := range sites {
+		if site == nil || !validateSiteName(site.Code) {
+			return fmt.Errorf("invalid GeoSite category: %v", site)
+		}
+		ruleSet, err := makeSRSRuleSet(site.Domain)
+		if err != nil {
+			return fmt.Errorf("failed to convert category %q: %w", site.Code, err)
+		}
+		if err := writeSRSFile(filepath.Join(outputDir, strings.ToLower(site.Code)+".srs"), ruleSet); err != nil {
+			return fmt.Errorf("failed to write category %q: %w", site.Code, err)
+		}
+
+		domainsByAttribute := make(map[string][]*geodata.Domain)
+		for _, domain := range site.Domain {
+			if domain == nil {
+				return fmt.Errorf("category %q contains a nil domain", site.Code)
+			}
+			for _, attribute := range domain.Attribute {
+				if attribute == nil {
+					return fmt.Errorf("domain %q in category %q contains a nil attribute", domain.Value, site.Code)
+				}
+				if !attribute.GetBoolValue() {
+					continue
+				}
+				if !validateAttrChars(attribute.Key) {
+					return fmt.Errorf("invalid attribute %q in category %q", attribute.Key, site.Code)
+				}
+				domainsByAttribute[attribute.Key] = append(domainsByAttribute[attribute.Key], domain)
+			}
+		}
+
+		attributes := make([]string, 0, len(domainsByAttribute))
+		for attribute := range domainsByAttribute {
+			attributes = append(attributes, attribute)
+		}
+		slices.Sort(attributes)
+		for _, attribute := range attributes {
+			ruleSet, err := makeSRSRuleSet(domainsByAttribute[attribute])
+			if err != nil {
+				return fmt.Errorf("failed to convert category %q attribute %q: %w", site.Code, attribute, err)
+			}
+			filename := strings.ToLower(site.Code) + "@" + attribute + ".srs"
+			if err := writeSRSFile(filepath.Join(outputDir, filename), ruleSet); err != nil {
+				return fmt.Errorf("failed to write category %q attribute %q: %w", site.Code, attribute, err)
+			}
+		}
+	}
+	return nil
+}
+
+func makeSRSRuleSet(domains []*geodata.Domain) (*option.PlainRuleSet, error) {
+	var rule option.DefaultHeadlessRule
+	for _, domain := range domains {
+		if domain == nil {
+			return nil, fmt.Errorf("category contains a nil domain")
+		}
+		switch domain.Type {
+		case geodata.Domain_Domain:
+			rule.DomainSuffix = append(rule.DomainSuffix, domain.Value)
+		case geodata.Domain_Full:
+			rule.Domain = append(rule.Domain, domain.Value)
+		case geodata.Domain_Substr:
+			rule.DomainKeyword = append(rule.DomainKeyword, domain.Value)
+		case geodata.Domain_Regex:
+			rule.DomainRegex = append(rule.DomainRegex, domain.Value)
+		default:
+			return nil, fmt.Errorf("unsupported domain type %d", domain.Type)
+		}
+	}
+	if len(rule.Domain)+len(rule.DomainSuffix)+len(rule.DomainKeyword)+len(rule.DomainRegex) == 0 {
+		return nil, fmt.Errorf("category has no domain rules")
+	}
+
+	slices.Sort(rule.Domain)
+	slices.Sort(rule.DomainSuffix)
+	slices.Sort(rule.DomainKeyword)
+	slices.Sort(rule.DomainRegex)
+	rule.Domain = slices.Compact(rule.Domain)
+	rule.DomainSuffix = slices.Compact(rule.DomainSuffix)
+	rule.DomainKeyword = slices.Compact(rule.DomainKeyword)
+	rule.DomainRegex = slices.Compact(rule.DomainRegex)
+
+	rules := make([]option.HeadlessRule, 0, 4)
+	appendRule := func(options option.DefaultHeadlessRule) {
+		rules = append(rules, option.HeadlessRule{
+			Type:           constant.RuleTypeDefault,
+			DefaultOptions: options,
+		})
+	}
+	if len(rule.Domain) > 0 {
+		appendRule(option.DefaultHeadlessRule{Domain: rule.Domain})
+	}
+	if len(rule.DomainSuffix) > 0 {
+		appendRule(option.DefaultHeadlessRule{DomainSuffix: rule.DomainSuffix})
+	}
+	if len(rule.DomainKeyword) > 0 {
+		appendRule(option.DefaultHeadlessRule{DomainKeyword: rule.DomainKeyword})
+	}
+	if len(rule.DomainRegex) > 0 {
+		appendRule(option.DefaultHeadlessRule{DomainRegex: rule.DomainRegex})
+	}
+	return &option.PlainRuleSet{Rules: rules}, nil
+}
+
+func writeSRSFile(path string, ruleSet *option.PlainRuleSet) error {
+	file, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	writeErr := srs.Write(file, *ruleSet, constant.RuleSetVersion1)
+	closeErr := file.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	return closeErr
 }
 
 func writePlainList(listname string, entries []*Entry) error {

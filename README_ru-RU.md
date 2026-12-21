@@ -83,6 +83,8 @@ go run ./main.go --datapath ./data --datprofile ./tasks/standard.json --outputdi
 go run ./main.go --datapath ./data --datprofile ./tasks/expand.json --outputdir ./
 ```
 
+При каждой сборке DAT также создаются файлы sing-box SRS для категорий. Стандартные и расширенные данные GeoSite помещаются соответственно в `srs/standard/` и `srs/expand/`; для остальных задач создаётся каталог с именем DAT-файла. Подкатегории GeoSite с атрибутами записываются как `category@attribute.srs`.
+
 ## Лицензии
 
 - [MIT](./LICENSE-inherited): кодировщик данных и экспортёр данных, портированные из `v2fly`.
