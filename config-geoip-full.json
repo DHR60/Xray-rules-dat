@@ -317,7 +317,10 @@
     },
     {
       "type": "singboxSRS",
-      "action": "output"
+      "action": "output",
+      "args": {
+        "outputDir": "./output/srs/full"
+      }
     },
     {
       "type": "mihomoMRS",

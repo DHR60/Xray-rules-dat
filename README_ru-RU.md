@@ -79,12 +79,12 @@ go run . convert -c config-geoip-full.json
 
 Первый шаг создаёт временные текстовые файлы региональных наборов в `./tmp/geoip-in/`. Сборки lite и full читают эти файлы напрямую. После первого шага их можно выполнять независимо друг от друга или в любом порядке. Не очищайте каталоги между этими тремя шагами.
 
-Сборка lite создаёт только `./output/geoip-lite.dat`. Сборка full создаёт `./output/geoip-full.dat`, а также отдельные файлы для каждой категории:
+Сборка lite создаёт `./output/geoip-lite.dat` и файлы SRS для каждой категории в `./output/srs/lite/`. Сборка full создаёт `./output/geoip-full.dat`, а также отдельные файлы для каждой категории:
 
 | Каталог вывода           | Формат                  |
 | ------------------------ | ----------------------- |
 | `output/dat/`            | Xray GeoIP DAT          |
-| `output/srs/`            | sing-box SRS            |
+| `output/srs/full/`       | sing-box SRS            |
 | `output/mrs/`            | Mihomo MRS              |
 | `output/text/`           | CIDR в текстовом виде   |
 | `output/clash/classical/` | Clash classical RuleSet |

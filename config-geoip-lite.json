@@ -307,6 +307,13 @@
         "outputDir": "./output",
         "outputName": "geoip-lite.dat"
       }
+    },
+    {
+      "type": "singboxSRS",
+      "action": "output",
+      "args": {
+        "outputDir": "./output/srs/lite"
+      }
     }
   ]
 }

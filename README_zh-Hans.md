@@ -79,12 +79,12 @@ go run . convert -c config-geoip-full.json
 
 第一步在 `./tmp/geoip-in/` 生成地区定制集合的临时文本。lite 和 full 均直接读取这些文件，第一步完成后可独立运行或交换执行顺序；三个步骤之间不要清理目录。
 
-lite 只输出 `./output/geoip-lite.dat`。full 输出 `./output/geoip-full.dat`，并生成下列逐分类文件：
+lite 输出 `./output/geoip-lite.dat`，并在 `./output/srs/lite/` 生成逐分类 SRS。full 输出 `./output/geoip-full.dat`，并生成下列逐分类文件：
 
 | 输出目录                  | 格式                    |
 | ------------------------- | ----------------------- |
 | `output/dat/`             | Xray GeoIP DAT          |
-| `output/srs/`             | sing-box SRS            |
+| `output/srs/full/`        | sing-box SRS            |
 | `output/mrs/`             | Mihomo MRS              |
 | `output/text/`            | 纯文本 CIDR             |
 | `output/clash/classical/` | Clash classical RuleSet |

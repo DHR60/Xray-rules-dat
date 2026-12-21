@@ -85,14 +85,14 @@ go run . convert -c config-geoip-full.json
 
 مرحلهٔ اول فایل‌های متنی موقت مجموعه‌های منطقه‌ای را در `./tmp/geoip-in/` تولید می‌کند. ساخت نسخه‌های lite و full مستقیماً این فایل‌ها را می‌خواند. پس از پایان مرحلهٔ اول، این دو ساخت را می‌توان مستقل از یکدیگر و با هر ترتیبی اجرا کرد. بین این سه مرحله پوشه‌ها را پاک‌سازی نکنید.
 
-ساخت نسخهٔ lite فقط فایل `./output/geoip-lite.dat` را تولید می‌کند. ساخت نسخهٔ full فایل `./output/geoip-full.dat` و فایل‌های جداگانهٔ زیر را برای هر دسته تولید می‌کند:
+ساخت نسخهٔ lite فایل `./output/geoip-lite.dat` و فایل‌های SRS هر دسته را در `./output/srs/lite/` تولید می‌کند. ساخت نسخهٔ full فایل `./output/geoip-full.dat` و فایل‌های جداگانهٔ زیر را برای هر دسته تولید می‌کند:
 
 <div dir="ltr">
 
 | پوشهٔ خروجی              | قالب                    |
 | ------------------------ | ----------------------- |
 | `output/dat/`            | Xray GeoIP DAT          |
-| `output/srs/`            | sing-box SRS            |
+| `output/srs/full/`       | sing-box SRS            |
 | `output/mrs/`            | Mihomo MRS              |
 | `output/text/`           | CIDR با متن ساده        |
 | `output/clash/classical/` | Clash classical RuleSet |

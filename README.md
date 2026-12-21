@@ -79,12 +79,12 @@ go run . convert -c config-geoip-full.json
 
 The first step generates temporary text files for the regional sets in `./tmp/geoip-in/`. Both lite and full read these files directly. After the first step, lite and full can run independently or in either order. Do not clean the directories between these three steps.
 
-The lite build outputs only `./output/geoip-lite.dat`. The full build outputs `./output/geoip-full.dat` and generates the following files for each category:
+The lite build outputs `./output/geoip-lite.dat` and SRS files for each category under `./output/srs/lite/`. The full build outputs `./output/geoip-full.dat` and generates the following files for each category:
 
 | Output directory         | Format                  |
 | ------------------------ | ----------------------- |
 | `output/dat/`            | Xray GeoIP DAT          |
-| `output/srs/`            | sing-box SRS            |
+| `output/srs/full/`       | sing-box SRS            |
 | `output/mrs/`            | Mihomo MRS              |
 | `output/text/`           | Plain-text CIDR         |
 | `output/clash/classical/` | Clash classical RuleSet |
